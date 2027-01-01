@@ -65,8 +65,7 @@ Beelden blijven in het geheugen van de tablet en worden niet bewaard. Buiten het
 
 ## Bouwen
 
-`./bouw.sh && test/test.sh` geeft `uit/damver-kiosk.apk`. De apk komt ook als downloadbestand in `site/`. Versie staat in `VERSIE`; pas hem ook onderaan `site/index.html` aan. Gereedschap: `/opt/android-bouw`.
-De sleutel staat in `_los/` (nooit naar GitHub). Zonder die sleutel kan een update niet over de oude app heen.
+`./bouw.sh && test/test.sh` geeft `uit/damver-kiosk.apk`. Het versienummer staat in `VERSIE`; de site en de demo nemen dat over. De Android-gereedschappen staan in `/opt/android-bouw`, of in de map die je in `ANDROID_BOUW` zet. De sleutel staat in `_los/` en gaat nooit naar GitHub. Zonder die sleutel kan een update niet over de oude app heen.
 
 ## Gebruiken, niet aanpassen
 
