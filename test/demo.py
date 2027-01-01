@@ -20,5 +20,5 @@ b = open('app/res/raw/beheer.html').read()
 assert b.count('<script>\n') == 1
 open('docs/demo/beheer.html', 'w').write(b.replace('<script>\n', '<script>window.fetch = (p, o) => parent.nepTablet(p, o);</script>\n<script>\n').replace('<title>', '<meta name="robots" content="noindex"><title>'))
 for f in ('docs/index.html',):
-    s = open(f).read(); s = re.sub(r'(<span id="versie">)[^<]*', r'\g<1>' + versie, s); open(f, 'w').write(s)
+    s = open(f).read(); s = re.sub(r'(<span id="versie">)[^<]*', r'\g<1>' + versie, s); s, n = re.subn(r'releases/[^"]*\.apk', f'releases/download/v{versie}/damver-kiosk-{versie}.apk', s); assert n == 1, 'downloadlink niet gevonden'; open(f, 'w').write(s)
 print('demo:', len(velden), 'instellingen')
