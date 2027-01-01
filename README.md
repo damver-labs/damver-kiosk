@@ -2,7 +2,7 @@
 
 # Damver Kiosk
 
-Zet je dashboard schermvullend op een Android-tablet. Is de kamer leeg, dan gaat het scherm uit. Voor Android 10 en nieuwer, nog een testversie.
+Zet je dashboard schermvullend op een Android-tablet. Is de kamer leeg, dan gaat het scherm uit. Voor Android 10 en nieuwer.
 
 **[Probeer de demo](https://damver-labs.github.io/damver-kiosk/demo/)** · [Download](https://github.com/damver-labs/damver-kiosk/releases/latest)
 
