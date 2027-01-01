@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Damver Kiosk: je dashboard aan, je tablet vrij</title>
+<meta name="description" content="Android-app die je dashboard schermvullend op een tablet zet, dimt met het licht in de kamer en uitgaat als er niemand is.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="beeld/icoon.svg">
+<link rel="stylesheet" href="stijl.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<header class="top">
+  <a class="merk" href="#inhoud"><img src="beeld/icoon.svg" alt="" width="32" height="32">Damver Kiosk</a>
+  <nav aria-label="Pagina"><a href="#tablet">Je tablet</a><a href="#instellen">Instellen</a><a href="#camera">Camera</a><a href="#huis">Home Assistant</a><a href="#vragen">Vragen</a><a href="demo/">Demo</a></nav>
+  <a class="knop" href="#download">Download</a>
+</header>
+
+<main id="inhoud">
+<section class="hero">
+  <h1><span>Aan als</span> <span>jij er bent</span></h1>
+  <figure class="tablet" id="proef">
+    <div class="glas"><img src="beeld/huis.webp" width="1920" height="1200" fetchpriority="high" alt="Voorbeeld van een dashboard op een tablet, met tijd, temperatuur, lampen en een getekende woonkamer"></div>
+  </figure>
+  <p class="zin">Damver Kiosk zet je dashboard schermvullend op een Android-tablet. Is de kamer leeg, dan gaat het scherm uit.</p>
+  <p class="haal"><a class="knop" href="demo/">Probeer de demo</a><span>Voor Android 10 en nieuwer</span></p>
+  <form class="bediening" aria-label="Probeer hoe het scherm reageert">
+    <label for="lux">Licht in de kamer</label>
+    <input id="lux" type="range" min="0" max="100" value="82" aria-describedby="uitslag">
+    <button type="button" id="wie" class="knop donker" aria-pressed="true">Loop weg</button>
+    <output id="uitslag" for="lux">Scherm op 84%</output>
+  </form>
+</section>
+
+<section class="belofte" id="tablet">
+  <h2>Het blijft gewoon jouw tablet</h2>
+  <p class="groot">Zin in een film? Druk op de thuisknop. Zet je daarna het scherm uit, dan staat je dashboard weer klaar.</p>
+  <div class="paar">
+    <div>
+      <h3>Dit doet de app nooit</h3>
+      <ul>
+        <li>Je tablet op slot zetten</li>
+        <li>Je startscherm vervangen</li>
+        <li>Helderheid of geluid van de tablet verstellen</li>
+        <li>Beheerder worden van je tablet</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Verwijderd is echt weg</h3>
+      <p>Dimmen en draaien gelden alleen zolang het dashboard in beeld staat. Haal je de app eraf, dan verdwijnen de instellingen, de pincode en het inloggen mee.</p>
+      <p>Alle toestemmingen geef je zelf, en je kunt ze altijd weer intrekken.</p>
+    </div>
+  </div>
+</section>
+
+<section class="verhaal" id="instellen">
+  <div class="vast">
+    <h2>Alles in te stellen</h2>
+    <figure class="tablet">
+      <div class="glas stapel">
+        <img class="aan" src="beeld/app-dashboard.webp" width="1000" height="625" loading="lazy" alt="Instellingen van de app, onderdeel Dashboard">
+        <img src="beeld/app-licht.webp" width="1000" height="625" loading="lazy" alt="Instellingen van de app, onderdeel Scherm en licht">
+        <img src="beeld/app-aanwezig.webp" width="1000" height="625" loading="lazy" alt="Instellingen van de app, onderdeel Aanwezigheid">
+        <img src="beeld/app-blijf.webp" width="1000" height="625" loading="lazy" alt="Instellingen van de app, onderdeel Blijven draaien">
+      </div>
+    </figure>
+  </div>
+  <ol class="stappen">
+    <li><img src="beeld/app-dashboard.webp" width="1000" height="625" loading="lazy" alt=""><h3>Meer dashboards, één veeg</h3><p>Zet elk adres op een eigen regel. Veeg met twee vingers opzij om te wisselen, en trek van boven naar beneden om te verversen.</p><p>De instellingen open je door drie vingers twee tellen stil op het scherm te houden. Liever vier of vijf? Dat kies je zelf.</p></li>
+    <li><img src="beeld/app-licht.webp" width="1000" height="625" loading="lazy" alt=""><h3>Gedimd in het donker</h3><p>De lichtsensor bepaalt hoe fel het dashboard is. Jij kiest de ondergrens en de bovengrens.</p><p>Voor de nacht stel je een eigen begin, einde en hoogste helderheid in. Het scherm kan ook helemaal uit als het donker is. Jij kiest vanaf hoeveel licht dat telt en hoe lang het donker moet blijven.</p></li>
+    <li><img src="beeld/app-aanwezig.webp" width="1000" height="625" loading="lazy" alt=""><h3>Wakker als je binnenkomt</h3><p>De camera ziet beweging en zet het scherm aan. Is er twee minuten niemand, dan gaat het weer uit.</p><p>Die tijd en de gevoeligheid stel je zelf in. Of laat de app alleen op een gezicht reageren.</p></li>
+    <li><img src="beeld/app-blijf.webp" width="1000" height="625" loading="lazy" alt=""><h3>Na een herstart terug</h3><p>De app kan starten zodra de tablet aangaat en het dashboard boven het vergrendelscherm tonen. Voor de rest van de tablet blijft je code nodig.</p><p>Raakt de accu leeg, dan waarschuwt de app op het dashboard. Met Home Assistant kun je die waarschuwing ook naar je telefoon sturen.</p></li>
+  </ol>
+</section>
+
+<section class="camera" id="camera">
+  <canvas id="oog" width="640" height="480" role="img" aria-label="Een lopend mens, teruggebracht tot een raster van 32 bij 24 grijze vakjes"></canvas>
+  <div>
+    <h2>Zo weinig ziet de app</h2>
+    <p class="groot">Voor beweging kijkt de app naar 32 bij 24 vakjes. Genoeg om te zien dat er iemand loopt, te weinig om jou te herkennen.</p>
+    <p>Beelden blijven in het geheugen van de tablet en worden niet bewaard. Laat je de app op gezichten letten, dan zoekt hij of er een gezicht is, niet van wie. Buiten het dashboard staat de camera uit, en zonder camera werkt de rest ook.</p>
+  </div>
+</section>
+
+<section class="huis" id="huis">
+  <div class="links">
+    <h2>Je tablet in Home Assistant</h2>
+    <p>Vul het adres van je MQTT-server in en de tablet meldt zich vanzelf aan. Gebruik hem in je automatiseringen: laat hem omroepen dat de was klaar is, of open de camera van de voordeur als er wordt aangebeld. Staan er meer Nederlandse stemmen op je tablet, dan beluister je ze op de beheerpagina en kies je de mooiste.</p>
+  </div>
+  <div class="apparaat" data-ui>
+    <p class="naam">Tablet woonkamer <small>Voorbeeld</small></p>
+    <div class="kolommen">
+      <dl>
+        <div><dt>Aanwezigheid</dt><dd>Iemand gezien</dd></div>
+        <div><dt>Licht</dt><dd>128 lx</dd></div>
+        <div><dt>Accu</dt><dd>84%</dd></div>
+        <div><dt>Aan de lader</dt><dd>Ja</dd></div>
+        <div><dt>Accu laag</dt><dd>Nee</dd></div>
+        <div><dt>Dashboard in beeld</dt><dd>Ja</dd></div>
+        <div><dt>Camera kijkt</dt><dd>Ja</dd></div>
+      </dl>
+      <dl>
+        <div><dt>Scherm</dt><dd><i class="aan"></i>Aan</dd></div>
+        <div><dt>Dimmen op licht</dt><dd><i class="aan"></i>Aan</dd></div>
+        <div><dt>Pauze</dt><dd><i></i>Uit</dd></div>
+        <div><dt>Helderheid</dt><dd>100%</dd></div>
+        <div><dt>Dashboard kiezen</dt><dd>Kamer</dd></div>
+        <div><dt>Uitspreken</dt><dd>“De was is klaar”</dd></div>
+        <div><dt>Pagina, geluid, herladen</dt><dd>Op commando</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="vragen" id="vragen">
+  <h2>Goed om te weten</h2>
+  <div class="lijst">
+    <details name="v" open><summary>Op welke tablets werkt het?</summary><p>Op Android 10 en nieuwer. De app is nog een testversie en tot nu toe alleen in een simulator getest, dus kijk de eerste dagen even mee.</p></details>
+    <details name="v"><summary>Moet ik Home Assistant hebben?</summary><p>Nee. Elk webadres werkt als dashboard. De koppeling met Home Assistant is een extra die je leeg kunt laten.</p></details>
+    <details name="v"><summary>Kan iemand anders de instellingen openen?</summary><p>Zet er een pincode op. Na een paar foute pogingen moet je een kwartier wachten.</p></details>
+    <details name="v"><summary>Kan ik hem op afstand bedienen?</summary><p>Ja, met een beheerpagina die alleen binnen je eigen netwerk werkt. Die staat uit tot jij hem aanzet en een pincode kiest.</p></details>
+    <details name="v"><summary>Hoe krijg ik een nieuwe versie?</summary><p>Kies het nieuwe bestand op de beheerpagina, dan werkt de app zichzelf bij. Je geeft daar één keer toestemming voor op de tablet. Soms vraagt Android daar nog om een tik.</p></details>
+    <details name="v"><summary>Gaat het scherm uit tijdens een film?</summary><p>Niet door deze app. Die regelt het scherm alleen als het dashboard in beeld staat. Ook na een update springt hij niet over je film heen.</p></details>
+    <details name="v"><summary>Mag ik hem gratis gebruiken?</summary><p>Ja, thuis en op je werk. De code is openbaar om te bekijken. Aanpassen of zelf uitbrengen mag niet. Je krijgt geen garantie.</p></details>
+    <details name="v"><summary>Wat stuurt de app naar de maker?</summary><p>Niets. Er zit geen reclame, account of meetsoftware in. De app praat alleen met de adressen die jij invult.</p></details>
+    <details name="v"><summary>Hoe krijg ik hem op een Xiaomi?</summary><p>Net als op elke andere tablet. Zet daarna in de app-info ook ‘Automatisch starten’ aan, anders houdt Xiaomi hem tegen.</p></details>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <h2>Zet hem op je tablet</h2>
+  <ol>
+    <li><h3>Installeren</h3><p>Open het bestand op de tablet. Android vraagt of je apps van buiten de Play Store toestaat en kan daar extra stappen voor vragen.</p></li>
+    <li><h3>Adres invullen</h3><p>Plak het adres van je dashboard en tik op ‘Naar het dashboard’.</p></li>
+    <li><h3>Toestaan wat je wilt</h3><p>Camera, meldingen en opstarten zet je een voor een aan.</p></li>
+  </ol>
+  <a class="knop" href="https://github.com/damver-labs/damver-kiosk/releases/latest/download/damver-kiosk.apk">Download <span id="maat">70 kB</span></a>
+</section>
+</main>
+
+<footer><p class="woord" aria-hidden="true">Damver Kiosk</p><p>Versie <span id="versie">0.3.6</span>, testversie. Gratis en zonder reclame. Niet verbonden aan Home Assistant, Google of Xiaomi.</p><nav aria-label="Meer"><a href="https://github.com/damver-labs/damver-kiosk">Code op GitHub</a><a href="https://github.com/damver-labs/damver-kiosk/blob/main/LICENSE">Licentie</a></nav></footer>
+<script src="pagina.js"></script>
+</body>
+</html>

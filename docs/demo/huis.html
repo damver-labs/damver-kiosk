@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Voorbeeld: huis</title>
+<style>
+@font-face{font-family:B;src:url(../beeld/bricolage.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:#101216;color:#f3f4f6;font:500 20px/1.25 B,system-ui,sans-serif;padding:28px;display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:auto 1fr auto;gap:18px;user-select:none;-webkit-user-select:none}
+.t{background:#1b1e24;border-radius:24px;padding:22px 24px;min-width:0;overflow:hidden}.z{color:#a4a9b4;font-weight:400}.g{font-size:72px;line-height:1;letter-spacing:-.04em;font-weight:600;margin:10px 0 12px}
+h1{font-size:92px;line-height:1;letter-spacing:-.04em;font-weight:600;margin-bottom:22px}h2{font-size:25px;font-weight:600;margin-bottom:16px}
+.l{display:flex;flex-direction:column}.r{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;color:inherit;border:0;border-radius:18px;background:#262a32;cursor:pointer;min-height:64px;transition:background-color .25s,color .25s;touch-action:manipulation}button:focus-visible{outline:3px solid #ffd60a;outline-offset:3px}
+.r button{text-align:left;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}.r span{color:#a4a9b4;font-weight:400}button[aria-pressed=true]{background:#ffcf70;color:#231a06}button[aria-pressed=true] span{color:#5c4718}
+.k{font-size:24px;min-height:120px;border-radius:24px}.k.a{background:#ffd60a;color:#14130b}.b{padding:0}.b svg{display:block;width:100%;height:100%}#lamp{transition:opacity .3s}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0}dd{color:#a4a9b4;font-weight:400}
+@media(max-width:700px){html,body{height:auto}body{padding:16px;gap:12px;grid-template-columns:1fr 1fr;grid-template-rows:none}.h,.l{grid-column:1/-1}.b,.v{display:none}h1{font-size:64px;margin-bottom:8px}.g{font-size:44px}.r button{min-height:92px}.k{min-height:64px;font-size:18px}.k.a{grid-column:1/-1}}
+</style>
+<div class="t h"><h1 id="tijd">19:24</h1><p class="z">Dinsdag 12 mei</p></div>
+<div class="t"><p class="z">Binnen</p><p class="g">20,5°</p><p class="z">Verwarming op 20°</p></div>
+<div class="t"><p class="z">Buiten</p><p class="g">14°</p><p class="z">Droog tot morgen</p></div>
+<div class="t b"><svg viewBox="0 0 660 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Getekende woonkamer met bank en lamp"><path fill="#2b2f3a" d="M0 0h660v480H0z"/><path fill="#3c3531" d="M0 370h660v110H0z"/><rect x="70" y="70" width="190" height="190" rx="6" fill="#e9a15b"/><circle cx="165" cy="190" r="42" fill="#ffe0a3"/><path d="M70 215q50-40 95-10t95-15v70H70z" fill="#5b4a5f"/><path d="M165 70v190M70 165h190" stroke="#1d2028" stroke-width="8"/><path d="M52 52h34v226H52zM244 52h34v226h-34z" fill="#8c93a8"/><path d="M470 150l34-76h62l34 76z" fill="#8f8468"/><path fill="#14161b" d="M531 150h8v196h-8zM500 344h70v10h-70z"/><g id="lamp"><path d="M470 150l34-76h62l34 76z" fill="#ffd98a"/><path d="M470 150h130l60 220H410z" fill="#ffd98a" opacity=".14"/></g><rect x="130" y="262" width="310" height="92" rx="26" fill="#4f7f78"/><rect x="104" y="300" width="362" height="70" rx="24" fill="#62988f"/><path fill="#14161b" d="M124 366h14v22h-14zM432 366h14v22h-14z"/><rect x="170" y="280" width="66" height="50" rx="12" fill="#ffd60a" transform="rotate(-8 203 305)"/><ellipse cx="300" cy="430" rx="250" ry="26" fill="#565f76"/></svg></div>
+<div class="t l"><h2>Licht</h2><div class="r"><button aria-pressed="true" data-aan="70%">Bank<span>70%</span></button><button aria-pressed="true" data-aan="40%">Eettafel<span>40%</span></button><button aria-pressed="false" data-aan="100%">Keuken<span>Uit</span></button><button aria-pressed="false" data-aan="30%">Gang<span>Uit</span></button></div></div>
+<div class="t v"><h2>Vandaag</h2><dl><div><dt>Papier aan de weg</dt><dd>20:00</dd></div><div><dt>Wasmachine klaar</dt><dd>20:10</dd></div><div><dt>Stroom</dt><dd>6,2 kWh</dd></div><div><dt>Voordeur</dt><dd>Dicht</dd></div></dl></div>
+<button class="k a" id="avond">Avond</button><button class="k" id="dicht">Gordijnen dicht</button><button class="k" id="uit">Alles uit</button>
+<script>
+const L=[...document.querySelectorAll('.r button')],zet=(b,a,t)=>{b.setAttribute('aria-pressed',a);b.lastChild.textContent=a?t||b.dataset.aan:'Uit';document.getElementById('lamp').style.opacity=+(L[0].getAttribute('aria-pressed')==='true')};
+L.forEach((b)=>b.onclick=()=>zet(b,b.getAttribute('aria-pressed')!=='true'));
+uit.onclick=()=>L.forEach((b)=>zet(b,false));avond.onclick=()=>L.forEach((b,i)=>zet(b,i<2,'30%'));dicht.onclick=()=>{dicht.textContent=dicht.textContent==='Gordijnen dicht'?'Gordijnen open':'Gordijnen dicht'};
+</script></html>

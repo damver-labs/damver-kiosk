@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Damver Kiosk</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:20px 16px 90px;background:#0d0d0f;color:#eee;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:26px;margin:0 0 12px}h2{color:#ffd60a;font-size:19px;margin:34px 0 8px}small{display:block;color:#a5a5ad}
+button,input,select,textarea{font:inherit;color:inherit;background:#1b1b20;border:1px solid #3a3a42;border-radius:8px;padding:10px 12px;min-height:44px}
+button{cursor:pointer}button.g{background:#ffd60a;border-color:#ffd60a;color:#111;font-weight:600}:focus-visible{outline:2px solid #ffd60a;outline-offset:2px}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.r input{flex:1;min-width:0}.v{padding:10px 0;border-bottom:1px solid #222228}.v label{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.v textarea,.v input[type=text]{width:100%;margin-top:6px}.v input[type=checkbox]{width:24px;min-height:24px;accent-color:#ffd60a}.v input[type=number]{width:110px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}dt{color:#a5a5ad}dd{margin:0}#m{position:fixed;left:16px;right:16px;bottom:16px;max-width:728px;margin:auto;background:#2a2a31;padding:12px 16px;border-radius:8px}
+#cam{max-width:100%;border-radius:8px}[hidden]{display:none!important}
+</style>
+<form id="in" hidden><h1>Damver Kiosk</h1><label for="pin">Pincode</label><div class="r"><input id="pin" type="password" autocomplete="current-password"><button class="g">Verder</button></div></form>
+<main id="app" hidden><h1 id="naam"></h1><dl id="st"></dl>
+<h2>Bedienen</h2><div class="r"><button data-d="scherm:ON">Scherm aan</button><button data-d="scherm:OFF">Scherm uit</button><button data-d="herlaad:">Herladen</button><button id="pz"></button></div>
+<div class="r" id="db"></div>
+<div class="r"><input id="pagina" aria-label="Adres van een pagina" placeholder="https://…"><button data-v="pagina">Openen</button></div>
+<div class="r"><input id="spreek" aria-label="Tekst" placeholder="Tekst om uit te spreken"><button data-v="spreek">Uitspreken</button></div>
+<div class="r" id="sr" hidden><select id="stem" aria-label="Stem"></select><button id="sk">Kies en beluister</button></div>
+<div class="r"><input id="geluid" aria-label="Adres van een geluid" placeholder="https://… .mp3"><button data-v="geluid">Afspelen</button><button data-d="geluid:stop">Stil</button></div>
+<section id="c" hidden><h2>Camera</h2><img id="cam" alt="Beeld van de tablet" hidden><small id="ct">De camera staat nu uit. Hij kijkt alleen als het dashboard in beeld is.</small></section>
+<div id="inst"></div><div class="r"><button class="g" id="op">Instellingen opslaan</button><button id="uit">Uitloggen</button></div>
+<h2>Bijwerken</h2><small id="vs"></small><div class="r"><input id="apk" type="file" accept=".apk" aria-label="Nieuwe versie"><button id="nw">Bijwerken</button></div></main>
+<div id="m" role="status" hidden></div>
+<script>window.fetch = (p, o) => parent.nepTablet(p, o);</script>
+<script>
+const $=(s)=>document.querySelector(s);let velden=[],t,stemmen='';
+const meld=(x)=>{$('#m').textContent=x;$('#m').hidden=false;clearTimeout(t);t=setTimeout(()=>$('#m').hidden=true,4000)};
+async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'X-Kiosk':'1'},body:JSON.stringify(b)});if(r.status===401){$('#app').hidden=true;$('#in').hidden=false;throw 0}return r}
+async function doe(wat,waarde){const o=await(await api('/doe',{wat,waarde})).json();meld(o.fout||'Gedaan');staat()}
+async function staat(){const s=await(await api('/staat')).json(),j=(x)=>x==='ON'?'ja':'nee';$('#naam').textContent=s.naam;$('#vs').textContent='Nu versie '+s.versie+(s.bijwerken?'. '+s.bijwerken:'');
+ const l=[['Scherm',s.scherm==='ON'?'aan':'uit'],['Dashboard in beeld',j(s.voor)],['Iemand aanwezig',j(s.aanwezig)],['Licht',s.licht===null?'onbekend':s.licht+' lux'],['Helderheid',s.helderheid+'%'],['Accu',s.accu+'%'+(s.laadt==='ON'?', aan de lader':'')],['Home Assistant',s.mqtt]];
+ $('#st').replaceChildren(...l.flatMap(([a,b])=>{const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;return[x,y]}));
+ const sl=JSON.stringify(s.stemmen);if(sl!==stemmen){stemmen=sl;$('#sr').hidden=!s.stemmen.length;$('#stem').replaceChildren(...s.stemmen.map((v,i)=>new Option(v.land+' '+(i+1)+(v.net?' (via internet)':''),v.naam,v.nu,v.nu)))}
+ $('#pz').textContent=s.pauze==='ON'?'Verder':'Pauze';$('#pz').onclick=()=>doe('pauze',s.pauze==='ON'?'OFF':'ON');
+ $('#db').replaceChildren(...(s.dashboards.length>1?s.dashboards:[]).map((n)=>{const b=document.createElement('button');b.textContent=n;if(n===s.dashboard)b.className='g';b.onclick=()=>doe('dashboard',n);return b}));
+ $('#c').hidden=!s.camAfstand;if(s.camAfstand){const r=await api('/camera.jpg');const ok=r.ok;if(ok){const u=URL.createObjectURL(await r.blob());$('#cam').onload=()=>URL.revokeObjectURL(u);$('#cam').src=u}$('#cam').hidden=!ok;$('#ct').hidden=ok}}
+async function inst(){const o=await(await api('/inst')).json();velden=o.velden.filter((v)=>!['geheim'].includes(v.soort)&&!['beheer','camAfstand'].includes(v.sleutel));let g='';$('#inst').replaceChildren();
+ for(const v of velden){if(v.groep!==g){g=v.groep;const h=document.createElement('h2');h.textContent=g;$('#inst').append(h)}
+  const d=document.createElement('div'),l=document.createElement('label'),w=o.waarden[v.sleutel];d.className='v';l.append(v.naam);let e;
+  if(v.soort==='regels'){e=document.createElement('textarea');e.rows=3;e.value=w}else if(v.soort==='keuze'){e=document.createElement('select');v.keuzes.forEach((k,i)=>e.add(new Option(k,i)));e.value=w}
+  else{e=document.createElement('input');e.type=v.soort==='aan'?'checkbox':['getal','schuif'].includes(v.soort)?'number':'text';if(v.soort==='aan')e.checked=w;else e.value=w;if(e.type==='number'){e.min=v.min;e.max=v.max}}
+  e.id='i-'+v.sleutel;l.htmlFor=e.id;if(v.soort==='regels'||e.type==='text')d.append(l,e);else{l.append(e);d.append(l)}
+  if(v.uitleg){const s=document.createElement('small');s.textContent=v.uitleg;d.append(s)}$('#inst').append(d)}}
+$('#op').onclick=async()=>{const o={};for(const v of velden){const e=$('#i-'+v.sleutel);o[v.sleutel]=v.soort==='aan'?e.checked:e.value}const r=await(await api('/inst',o)).json();meld(r.fout||'Opgeslagen');staat()};
+$('#nw').onclick=async()=>{const f=$('#apk').files[0];if(!f)return meld('Kies eerst het apk-bestand');$('#nw').disabled=true;meld('Bezig met versturen');try{const r=await fetch('/nieuw',{method:'POST',headers:{'X-Kiosk':'1'},body:f});const o=await r.json();meld(o.fout||'Ontvangen. De app start zo opnieuw; log daarna weer in.')}catch(e){meld('Versturen is niet gelukt')}$('#nw').disabled=false};
+$('#sk').onclick=()=>doe('stem',$('#stem').value);
+$('#uit').onclick=async()=>{await api('/uit',{});location.reload()};
+document.querySelectorAll('[data-d]').forEach((b)=>b.onclick=()=>{const[a,c]=b.dataset.d.split(':');doe(a,c)});
+document.querySelectorAll('[data-v]').forEach((b)=>b.onclick=()=>doe(b.dataset.v,$('#'+b.dataset.v).value));
+async function begin(){try{await staat();await inst();$('#in').hidden=true;$('#app').hidden=false}catch(e){if(e)meld('Geen verbinding met de tablet')}}
+$('#in').onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/in',{method:'POST',headers:{'X-Kiosk':'1'},body:JSON.stringify({pin:$('#pin').value})});$('#pin').value='';if(r.ok)begin();else meld(r.status===429?'Te vaak fout. Probeer het over een kwartier opnieuw.':'Pincode klopt niet')};
+setInterval(()=>{if(!$('#app').hidden&&!document.hidden)staat().catch(()=>{})},2000);begin();
+</script></html>

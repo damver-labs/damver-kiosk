@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo van Damver Kiosk: probeer hem in je browser</title>
+<meta name="description" content="Probeer Damver Kiosk zonder tablet. Zet het licht uit, loop de kamer uit en kijk wat het dashboard doet.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="../beeld/icoon.svg">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip" href="#proef">Naar de tablet</a>
+<header class="top">
+  <a class="merk" href="../"><img src="../beeld/icoon.svg" alt="" width="32" height="32">Damver Kiosk</a>
+  <a class="knop" href="../#download">Download</a>
+</header>
+<main>
+  <div class="intro"><h1>Probeer hem zelf</h1><p class="groot">Zet het licht uit, loop weg en kijk wat je dashboard doet.</p></div>
+  <section class="toestel" aria-label="Tablet">
+    <div class="tablet"><div class="glas" id="glas"><div id="stage">
+      <iframe id="dash" title="Dashboard op de tablet"></iframe>
+      <p id="melding" class="midden" hidden></p>
+      <p id="accubalk" hidden></p>
+      <div id="thuis" hidden><button type="button" data-app="kiosk"><img src="../beeld/icoon.svg" alt="" width="88" height="88">Damver Kiosk</button><button type="button" data-app="film"><i></i>Film</button></div>
+      <div id="film" hidden><div class="zon"></div><div class="berg"></div></div>
+      <div id="inst" hidden></div>
+      <p id="toast" role="status" hidden></p>
+    </div><button type="button" id="zwart" aria-label="Tik om het scherm aan te zetten"></button></div></div>
+    <p id="waarom" aria-live="polite"></p>
+    <div class="knoppen">
+      <button type="button" class="knop donker" id="wissel">Ander dashboard</button>
+      <button type="button" class="knop donker" id="stel">Instellingen</button>
+      <button type="button" class="knop donker" id="home">Thuisknop</button>
+      <button type="button" class="knop donker" id="power">Aan-uitknop</button>
+    </div>
+  </section>
+  <section class="kant">
+    <div class="keuze" role="tablist" aria-label="Wat wil je bedienen"><button type="button" role="tab" id="t1" aria-controls="kamer" aria-selected="true">De kamer</button><button type="button" role="tab" id="t2" aria-controls="beheer" aria-selected="false" tabindex="-1">Beheerpagina</button></div>
+    <div id="kamer" role="tabpanel" aria-labelledby="t1">
+      <button type="button" class="knop" id="wie" aria-pressed="true">Loop weg</button>
+      <label for="lux">Licht <output id="o-lux" for="lux"></output></label><input id="lux" type="range" min="0" max="100" value="82">
+      <label for="uur">Tijd <output id="o-uur" for="uur"></output></label><input id="uur" type="range" min="0" max="1435" step="5" value="1165">
+      <label for="accu">Accu <output id="o-accu" for="accu"></output></label><input id="accu" type="range" min="1" max="100" value="84">
+      <label class="vink"><input type="checkbox" id="laadt" checked> Aan de lader</label>
+      <p>De tijd gaat hier tien keer zo snel, dan hoef je niet te wachten.</p>
+    </div>
+    <div id="beheer" role="tabpanel" aria-labelledby="t2" hidden><iframe id="bf" title="Beheerpagina van de app"></iframe><p>Zo bedien je de tablet vanaf je telefoon of computer. Pincode in de demo: 1234.</p></div>
+  </section>
+  <p class="eerlijk">Dit is een nagebouwde tablet in je browser, met de instellingen en de beheerpagina uit de echte app. Er wordt niets bewaard of verstuurd.</p>
+</main>
+<script src="velden.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
