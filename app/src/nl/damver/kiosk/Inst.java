@@ -78,7 +78,11 @@ final class Inst {
   }
   boolean heeftPin() { return p.contains("_pin"); }
   boolean pinKlopt(String pin) { return Kern.klopt(pin, p.getString("_pin", null)); }
-  void zetPin(String pin) { if (pin.isEmpty()) p.edit().remove("_pin").apply(); else p.edit().putString("_pin", Kern.verberg(pin)).apply(); }
+  void zetPin(String pin) { if (pin.isEmpty()) p.edit().remove("_pin").remove("_vinger").apply(); else p.edit().putString("_pin", Kern.verberg(pin)).apply(); }
+
+  /** Alleen naast een pincode, en alleen op de tablet zelf aan te zetten (dus geen Veld). */
+  boolean vinger() { return heeftPin() && p.getBoolean("_vinger", false); }
+  void zetVinger(boolean aan) { p.edit().putBoolean("_vinger", aan).apply(); }
 
   /** Geeft null terug als het goed is, anders wat er mis is. */
   String zet(String s, Object w) {

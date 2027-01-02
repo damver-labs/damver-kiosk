@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.hardware.biometrics.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
@@ -30,9 +31,33 @@ public final class InstScherm extends Activity {
     super.onCreate(b);
     if (b != null) deel = b.getString("deel", deel);
     inst = new Inst(this);
-    if (inst.heeftPin() && !(b != null && b.getBoolean("open"))) vraagPin(); else bouw();
+    if (inst.heeftPin() && !(b != null && b.getBoolean("open"))) { if (inst.vinger() && vingerKan()) vraagVinger("Instellingen openen", "Pincode", this::bouw, this::vraagPin, this::finish); else vraagPin(); } else bouw();
   }
   @Override protected void onSaveInstanceState(Bundle b) { b.putBoolean("open", open); b.putString("deel", deel); super.onSaveInstanceState(b); }
+
+  /** Alleen een sterke lezer telt: gezichtsherkenning met een gewone camera dus niet. */
+  private boolean vingerKan() {
+    BiometricManager m = getSystemService(BiometricManager.class);
+    return m != null && (Build.VERSION.SDK_INT >= 30 ? m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) : m.canAuthenticate()) == BiometricManager.BIOMETRIC_SUCCESS;
+  }
+  /** Roept precies een van de drie aan. Lukt de lezer niet (kapot, te vaak fout), dan anders; afgebroken is weg. */
+  private void vraagVinger(String kop, String knop, Runnable goed, Runnable anders, Runnable weg) {
+    boolean[] klaar = {false};
+    java.util.function.Consumer<Runnable> een = r -> { if (klaar[0] || isFinishing() || isDestroyed()) return; klaar[0] = true; r.run(); };
+    BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(kop).setNegativeButton(knop, getMainExecutor(), (d, w) -> een.accept(anders));
+    if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+    b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+      @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { een.accept(goed); }
+      @Override public void onAuthenticationError(int c, CharSequence t) { een.accept(c == BiometricPrompt.BIOMETRIC_ERROR_CANCELED || c == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED ? weg : anders); }
+    });
+  }
+  private void wisselVinger() {
+    if (inst.vinger()) { inst.zetVinger(false); meld("Vingerafdruk staat uit"); toon(); return; }
+    if (!inst.heeftPin()) { meld("Stel eerst een pincode in"); return; }
+    if (!vingerKan()) { meld("Deze tablet heeft geen vingerafdruklezer, of er is nog geen vinger ingesteld bij Android"); return; }
+    Runnable niets = () -> {};
+    vraagVinger("Vingerafdruk aanzetten", "Terug", () -> { inst.zetVinger(true); meld("Vingerafdruk staat aan"); toon(); }, niets, niets);
+  }
 
   private void vraagPin() {
     EditText t = new EditText(this); t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -128,6 +153,7 @@ public final class InstScherm extends Activity {
   private void beheer() {
     nieuwBlok(null);
     rij(regel("Pincode", "Beveiligt deze instellingen en de beheerpagina.", knop(inst.heeftPin() ? "Wijzigen" : "Instellen", this::nieuwePin), PAS));
+    rij(regel("Vingerafdruk", "Opent deze instellingen met elke vinger die bij Android op deze tablet staat. De pincode blijft ook werken.", knop(inst.vinger() ? "Uitzetten" : "Aanzetten", this::wisselVinger), PAS));
     nieuwBlok("Instellingen meenemen");
     rij(regel("Bewaren in een bestand", "Zonder wachtwoord en pincode.", knop("Bewaren", () -> startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "kiosk-instellingen.json"), 1)), PAS));
     rij(regel("Terugzetten uit een bestand", "", knop("Kiezen", () -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 2)), PAS));
